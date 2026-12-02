@@ -19,7 +19,7 @@
 // http://localhost:8000. Screenshots live in screenshots/; the first
 // by name is the cover.
 
-import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -128,12 +128,39 @@ if (problems.length > 0) {
   fail(`entry is not shippable (${problems.length} problem${problems.length === 1 ? '' : 's'}):\n${problems.map((p) => `  - ${p}`).join('\n')}`);
 }
 
-// Stage a clean copy: wipe the previous staging so no stale file survives.
-rmSync(out, { recursive: true, force: true });
-mkdirSync(out, { recursive: true });
+// Stage a clean copy: empty only the CONTENTS of the output directory
+// so no stale file survives. The output directory itself (/output in the
+// grader) is a mount owned by root and must never be removed, re-created,
+// or chmodded — only its entries may be deleted.
+if (!existsSync(out)) {
+  mkdirSync(out, { recursive: true });
+}
+for (const entry of readdirSync(out)) {
+  rmSync(join(out, entry), { recursive: true, force: true });
+}
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
 cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+// Normalise modes: cpSync keeps the source's read-only modes (444/555),
+// which would block a later run from clearing the staging, and the
+// process umask may leave files/dirs unreadable to the judge. Only
+// entries inside the output directory are touched, never the directory
+// itself.
+{
+  const stack = [out];
+  while (stack.length > 0) {
+    const dir = stack.pop()!;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        chmodSync(path, 0o755);
+        stack.push(path);
+      } else if (entry.isFile()) {
+        chmodSync(path, 0o644);
+      }
+    }
+  }
+}
 
 // The dossier is the judge's view of the entry; buildDossier refuses
 // anything over the scorer's caps, and its error names the first refusal.
@@ -144,6 +171,7 @@ try {
   fail(`no dossier.json written: ${err instanceof Error ? err.message : String(err)}`);
 }
 writeFileSync(join(out, 'dossier.json'), dossier);
+chmodSync(join(out, 'dossier.json'), 0o644);
 
 // Summary, so a local run shows at a glance what will be submitted.
 let gameFiles = 0;
