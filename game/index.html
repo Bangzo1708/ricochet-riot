@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RICOCHET RIOT — Neon Bounce Arena</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="960" height="600"></canvas>
+
+  <!-- Heads-up display: score on top, wave top-left, lives top-right. -->
+  <div id="hud" class="hidden">
+    <div id="hud-wave"><span class="hud-label">WAVE</span><span id="wave-num">1</span></div>
+    <div id="hud-score"><span class="hud-label">SCORE</span><span id="score-num">0</span><span id="combo-badge" class="hidden">COMBO ×<span id="combo-num">1</span></span></div>
+    <div id="hud-lives"><span class="hud-label">CORES</span><span id="lives-pips"></span></div>
+  </div>
+  <div id="hud-power" class="hidden"></div>
+
+  <!-- Title screen -->
+  <div id="screen-title" class="overlay">
+    <h1 class="title-glow">RICOCHET<br>RIOT</h1>
+    <p class="tagline">NEON BOUNCE ARENA</p>
+    <p class="howto">
+      <b>WASD / ARROWS</b> — move &nbsp;·&nbsp; <b>MOUSE</b> — aim &nbsp;·&nbsp; <b>HOLD CLICK / SPACE</b> — fire<br>
+      Shots bounce off the walls and the twin mirrors.<br>
+      A kill with a <span class="hl-bounce">bounced shot pays ×2</span>, twice-bounced pays <span class="hl-bounce">×3</span>.<br>
+      Chain kills to raise your combo. Don't let them touch your core.
+    </p>
+    <button id="btn-start" class="big-btn">▶ &nbsp;START RIOT</button>
+    <p class="fine">WAVE <span id="title-wave">1</span> · 3 CORES · HIGH SCORE <span id="title-best">0</span><br>P — pause &nbsp;·&nbsp; M — mute &nbsp;·&nbsp; R — restart</p>
+  </div>
+
+  <!-- Wave banner (flashes between waves) -->
+  <div id="wave-banner" class="hidden"><span id="wave-banner-text">WAVE 2</span></div>
+
+  <!-- Pause screen -->
+  <div id="screen-pause" class="overlay hidden">
+    <h2>PAUSED</h2>
+    <p class="howto">Press <b>P</b> or click to resume.</p>
+    <button id="btn-resume" class="big-btn">RESUME</button>
+  </div>
+
+  <!-- Game over screen -->
+  <div id="screen-over" class="overlay hidden">
+    <h2 class="title-glow">GAME OVER</h2>
+    <p class="tagline">THE ARENA CLAIMS ANOTHER CORE</p>
+    <div id="final-stats">
+      <div class="stat"><span class="stat-label">FINAL SCORE</span><span id="final-score" class="stat-value">0</span></div>
+      <div class="stat"><span class="stat-label">WAVE REACHED</span><span id="final-wave" class="stat-value">1</span></div>
+      <div class="stat"><span class="stat-label">BEST COMBO</span><span id="final-combo" class="stat-value">×1</span></div>
+      <div class="stat"><span class="stat-label">RICOCHET KILLS</span><span id="final-ricochet" class="stat-value">0</span></div>
+    </div>
+    <p id="new-best" class="hidden">★ NEW HIGH SCORE ★</p>
+    <button id="btn-restart" class="big-btn">↻ &nbsp;PLAY AGAIN</button>
+    <p class="fine">or press <b>R</b></p>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
